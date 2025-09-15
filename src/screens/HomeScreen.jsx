@@ -56,7 +56,7 @@ const HomeScreen = () => {
             live in
           </Text>
         </View>
-      </View>
+      </View> 
 
       {/* Cities scroll */}
       <View style={styles.citiescontainer}>

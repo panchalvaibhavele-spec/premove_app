@@ -8,6 +8,7 @@ import {
   TextInput,
   Animated,
   Dimensions,
+  StyleSheet,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '../../utils/baseurl';
@@ -15,13 +16,14 @@ import {
   MagnifyingGlassIcon,
   PhoneIcon,
   MapPinIcon,
-  IdentificationIcon,
 } from 'react-native-heroicons/solid';
-import colors from '../../theme/colors';
 import { ArrowRightIcon } from 'react-native-heroicons/outline';
+import colors from '../../theme/colors';
 
 const { width } = Dimensions.get('window');
-const CARD_WIDTH = width / 2 - 20;
+
+// We don't need CARD_WIDTH anymore since it's a single-column layout.
+// const CARD_WIDTH = width / 2 - 20;
 
 export default function CustomerInventory({ navigation }) {
   const [customers, setCustomers] = useState([]);
@@ -69,8 +71,8 @@ export default function CustomerInventory({ navigation }) {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#edf2f7', padding: 10 }}>
-      {/* Search Bar */}
+    <View style={{ flex: 1, backgroundColor: '#f2f5f7', padding: 10 }}>
+      {/* Search Bar - No change needed here, it already looks good. */}
       <View
         style={{
           flexDirection: 'row',
@@ -80,11 +82,12 @@ export default function CustomerInventory({ navigation }) {
           borderRadius: 15,
           paddingHorizontal: 15,
           paddingVertical: 8,
-          // shadowColor: '#000',
-          // shadowOffset: { width: 0, height: 5 },
-          // shadowOpacity: 0.1,
-          // shadowRadius: 10,
-          // elevation: 5,
+          // Using a slight shadow to lift the search bar
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 5,
+          elevation: 3,
         }}
       >
         <MagnifyingGlassIcon size={22} color="#555" />
@@ -100,12 +103,7 @@ export default function CustomerInventory({ navigation }) {
       {loading && <ActivityIndicator size="large" color={colors.primary} />}
 
       <ScrollView
-        contentContainerStyle={{
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          paddingBottom: 20,
-        }}
+        contentContainerStyle={styles.container}
         onScroll={({ nativeEvent }) => {
           if (
             nativeEvent.contentOffset.y +
@@ -118,30 +116,25 @@ export default function CustomerInventory({ navigation }) {
       >
         {filteredCustomers.map(customer => {
           const scaleAnim = new Animated.Value(1);
-
-          const onPressIn = () => {
+          const onPressIn = () =>
             Animated.spring(scaleAnim, {
-              toValue: 0.97,
+              toValue: 0.98,
               useNativeDriver: true,
             }).start();
-          };
-
-          const onPressOut = () => {
+          const onPressOut = () =>
             Animated.spring(scaleAnim, {
               toValue: 1,
               friction: 4,
               useNativeDriver: true,
             }).start();
-          };
 
           return (
             <Animated.View
               key={customer.id}
-              style={{
-                transform: [{ scale: scaleAnim }],
-                width: CARD_WIDTH,
-                marginBottom: 20,
-              }}
+              style={[
+                styles.cardContainer,
+                { transform: [{ scale: scaleAnim }] },
+              ]}
             >
               <TouchableOpacity
                 activeOpacity={0.9}
@@ -152,57 +145,60 @@ export default function CustomerInventory({ navigation }) {
                     customerId: customer.id,
                   })
                 }
-                style={{
-                  backgroundColor: '#fff',
-                  borderRadius: 20,
-                  padding: 15,
-                  // shadowColor: '#000',
-                  // shadowOffset: { width: 0, height: 8 },
-                  // shadowOpacity: 0.12,
-                  // shadowRadius: 50,
-                  // elevation: 6,
-                  borderLeftWidth: 5,
-                  borderLeftColor: colors.primary,
-                }}
+                style={styles.card}
               >
-                <Text
-                  style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 8 }}
-                >
-                  {customer.cust_name}
-                </Text>
-
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    marginBottom: 5,
-                  }}
-                >
-                  <MapPinIcon size={16} color="#555" />
-                  <Text style={{ marginLeft: 6, color: '#555', fontSize: 14 }}>
-                    {customer.city_name}
-                  </Text>
+                {/* Top Section - From/To Info */}
+                <View style={styles.topSection}>
+                  <View style={styles.locationBlock}>
+                    <Text style={styles.locationLabel}>FROM</Text>
+                    <Text style={styles.locationText}>
+                      {customer.city_name}
+                    </Text>
+                  </View>
+                  <ArrowRightIcon
+                    size={24}
+                    color={colors.primary}
+                    style={{ marginHorizontal: 10 }}
+                  />
+                  <View style={styles.locationBlock}>
+                    <Text style={styles.locationLabel}>TO</Text>
+                    <Text style={styles.locationText}>
+                      {customer.city_name}
+                    </Text>{' '}
+                    {/* Using the same city for destination as a placeholder */}
+                  </View>
                 </View>
 
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <PhoneIcon size={16} color="#555" />
-                  <Text style={{ marginLeft: 6, color: '#555', fontSize: 14 }}>
-                    {customer.cust_mobile}
-                  </Text>
+                {/* Separator Line */}
+                <View style={styles.separator} />
+
+                {/* Middle Section - Details */}
+                <View style={styles.detailsSection}>
+                  <View style={styles.detailItem}>
+                    <Text style={styles.detailLabel}>CUSTOMER NAME</Text>
+                    <Text style={styles.detailValue}>{customer.cust_name}</Text>
+                  </View>
+                  <View style={styles.detailItem}>
+                    <Text style={styles.detailLabel}>MOBILE</Text>
+                    <Text style={styles.detailValue}>
+                      {customer.cust_mobile}
+                    </Text>
+                  </View>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <ArrowRightIcon size={16} color={colors.primary} />
-                  <Text
-                    style={{
-                      marginLeft: 6,
-                      color: colors.primary,
-                      fontSize: 14,
-                    }}
-                  >
+
+                {/* View Details Button */}
+                <TouchableOpacity
+                  style={styles.viewDetailsButton}
+                  onPress={() =>
+                    navigation.navigate('CustomerInventoryScreen', {
+                      customerId: customer.id,
+                    })
+                  }
+                >
+                  <Text style={styles.viewDetailsButtonText}>
                     View Inventory
                   </Text>
-                </View>
-                
+                </TouchableOpacity>
               </TouchableOpacity>
             </Animated.View>
           );
@@ -211,3 +207,83 @@ export default function CustomerInventory({ navigation }) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    paddingBottom: 20,
+    // Change flexWrap to a single column
+    flexDirection: 'column',
+  },
+  cardContainer: {
+    width: '100%',
+    marginBottom: 15,
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    padding: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 5,
+    // elevation: 3,
+  },
+  topSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  locationBlock: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  locationLabel: {
+    fontSize: 12,
+    color: '#888',
+    fontWeight: '500',
+    marginBottom: 4,
+  },
+  locationText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  separator: {
+    height: 1,
+    backgroundColor: '#eee',
+    marginVertical: 10,
+  },
+  detailsSection: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+  },
+  detailItem: {
+    flex: 1,
+    marginHorizontal: 5,
+  },
+  detailLabel: {
+    fontSize: 12,
+    color: '#888',
+    fontWeight: '500',
+    marginBottom: 4,
+  },
+  detailValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#555',
+  },
+  viewDetailsButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  viewDetailsButtonText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+});
